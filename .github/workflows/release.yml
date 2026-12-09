@@ -81,8 +81,27 @@ jobs:
         run: |
           set -euo pipefail
           gh release view "$TAG" --json body --jq .body > /tmp/noise-existing-notes.md
-          if ! grep -Fq '<!-- noise-key-quickstart-ko -->' /tmp/noise-existing-notes.md; then
-            { cat docs/release-quickstart-ko.md; printf '\n---\n\n'; cat /tmp/noise-existing-notes.md; } > /tmp/noise-updated-notes.md
+          python3 - <<'PYNOTES'
+          from pathlib import Path
+          old = Path("/tmp/noise-existing-notes.md").read_text()
+          new = Path("docs/release-quickstart-ko.md").read_text().rstrip()
+          start = "<!-- noise-key-quickstart-ko -->"
+          end = "<!-- noise-key-quickstart-ko-end -->"
+          if start in old:
+              before, _, rest = old.partition(start)
+              if end in rest:
+                  _, _, after = rest.partition(end)
+              elif "\n---\n" in rest:
+                  _, sep, tail = rest.partition("\n---\n")
+                  after = sep + tail
+              else:
+                  raise SystemExit("Unrecognized quickstart boundary")
+              updated = before + new + after
+          else:
+              updated = new + "\n\n---\n\n" + old
+          Path("/tmp/noise-updated-notes.md").write_text(updated)
+          PYNOTES
+          if ! cmp -s /tmp/noise-existing-notes.md /tmp/noise-updated-notes.md; then
             gh release edit "$TAG" --notes-file /tmp/noise-updated-notes.md
           fi
       - name: Verify published release assets
