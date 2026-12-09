@@ -42,13 +42,10 @@ jobs:
             echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
       - name: Test
-        if: steps.version.outputs.exists == 'false'
         run: bash test.sh
       - name: Build universal binaries and packages
-        if: steps.version.outputs.exists == 'false'
         run: bash build.sh && bash package.sh
       - name: Verify packages and produce checksums
-        if: steps.version.outputs.exists == 'false'
         run: |
           set -euo pipefail
           lipo bin/airpods-noise -verify_arch arm64 x86_64
@@ -58,6 +55,8 @@ jobs:
           cd dist
           unzip -tq AirPodsNoiseKey-macOS.zip
           unzip -tq Raycast-AirPodsNoiseKey.zip
+          unzip -Z1 AirPodsNoiseKey-macOS.zip | grep -Fx "AirPodsNoiseKey.app/Contents/Resources/NoiseKey.icns"
+          unzip -Z1 Raycast-AirPodsNoiseKey.zip | grep -Fx "Raycast-AirPodsNoiseKey/noise-key.png"
           shasum -a 256 AirPodsNoiseKey-macOS.zip Raycast-AirPodsNoiseKey.zip > SHA256SUMS
           shasum -a 256 -c SHA256SUMS
       - name: Publish prerelease with assets
@@ -74,6 +73,12 @@ jobs:
             dist/AirPodsNoiseKey-macOS.zip \
             dist/Raycast-AirPodsNoiseKey.zip \
             dist/SHA256SUMS
+      - name: Refresh existing release assets
+        if: steps.version.outputs.exists == 'true'
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          gh release upload "$TAG" --clobber dist/AirPodsNoiseKey-macOS.zip dist/Raycast-AirPodsNoiseKey.zip dist/SHA256SUMS
       - name: Add Korean quickstart to existing release
         if: steps.version.outputs.exists == 'true'
         env:

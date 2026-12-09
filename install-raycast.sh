@@ -13,6 +13,7 @@ fi
 target="$HOME/Library/Application Support/NoiseKey/Raycast"
 mkdir -p "$target/bin"
 install -m 755 "$source_dir/toggle-airpods-noise.sh" "$target/toggle-airpods-noise.sh"
+install -m 644 "$source_dir/noise-key.png" "$target/noise-key.png"
 install -m 755 "$source_dir/bin/airpods-noise" "$target/bin/airpods-noise"
 printf '\nRaycast script directory:\n%s\n\n' "$target"
 printf '%s\n' 'Raycast Settings → Extensions → Script Commands → Add Directories' 'Select the directory above, search for Toggle Headphone Noise Cancellation, then Record Hotkey.'
