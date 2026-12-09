@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - Info.plist
+      - toggle-airpods-noise.sh
       - docs/release-quickstart-ko.md
       - .github/workflows/release.yml
 permissions:
