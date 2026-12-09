@@ -1,4 +1,5 @@
 import Foundation
+import CoreBluetooth
 import IOBluetooth
 
 // Bose ANC over BMAP (IOBluetooth RFCOMM), ported from bosectl (MIT): https://github.com/aaronsb/bosectl
@@ -143,9 +144,8 @@ func pairedBluetoothDevices() -> [IOBluetoothDevice] {
     IOBluetoothDevice.pairedDevices() as? [IOBluetoothDevice] ?? []
 }
 
-/// Without Bluetooth permission every paired device looks disconnected.
-func bluetoothAccessLooksBlocked(_ paired: [IOBluetoothDevice]) -> Bool {
-    !paired.isEmpty && !paired.contains { $0.isConnected() }
+func bluetoothAccessBlocked() -> Bool {
+    [.denied, .restricted].contains(CBManager.authorization)
 }
 
 let bluetoothBlockedMessage = "Bluetooth access is blocked for the app running Noise Key. Allow it in System Settings → Privacy & Security → Bluetooth, then relaunch that app."
@@ -222,7 +222,7 @@ func flipAnc(_ session: BmapLink, from current: BoseAncControl) throws -> Bool {
 
 func toggleBoseNative(outputName: String? = defaultOutputName()) throws -> String {
     let paired = pairedBluetoothDevices()
-    let blocked = bluetoothAccessLooksBlocked(paired)
+    let blocked = bluetoothAccessBlocked()
     guard let device = boseDevice(outputName: outputName, paired: paired) else {
         throw NativeBoseError.unavailable(blocked ? bluetoothBlockedMessage : "No paired Bose headphones found.")
     }
