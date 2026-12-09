@@ -52,9 +52,27 @@ func toggleBose(run: ([String]) throws -> String = boseCommand) throws -> String
     return "Noise Cancellation " + target.uppercased() + " (Bose)"
 }
 
-func toggleActiveNoise() throws -> String {
-    guard let name = defaultOutputName() else { throw NoiseError.message("Default audio output unavailable.") }
-    if name.localizedCaseInsensitiveContains("Bose") { return try toggleBose() }
-    if name.localizedCaseInsensitiveContains("AirPods") { return try toggleNoise() }
-    throw NoiseError.message("Unsupported audio output: " + name)
+/// The default output is not a supported headset (e.g. built-in speakers).
+/// This is a usage hint, not a failure: callers show guidance and exit cleanly.
+struct UnsupportedOutput: Error, LocalizedError {
+    let name: String
+    var errorDescription: String? { outputGuidance(name) }
+}
+
+func outputGuidance(_ name: String, language: String = Locale.preferredLanguages.first ?? "en") -> String {
+    if language.hasPrefix("ko") {
+        return "AirPods 또는 Bose 헤드폰을 사운드 출력으로 선택하세요. (현재: \(name))"
+    }
+    return "Select your AirPods or Bose headphones as the sound output. (Current: \(name))"
+}
+
+func toggleActiveNoise(
+    outputName: () -> String? = defaultOutputName,
+    bose: () throws -> String = { try toggleBose() },
+    airPods: () throws -> String = toggleNoise
+) throws -> String {
+    guard let name = outputName() else { throw NoiseError.message("Default audio output unavailable.") }
+    if name.localizedCaseInsensitiveContains("Bose") { return try bose() }
+    if name.localizedCaseInsensitiveContains("AirPods") { return try airPods() }
+    throw UnsupportedOutput(name: name)
 }
