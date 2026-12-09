@@ -3,7 +3,7 @@
 A small macOS utility for switching headphone noise cancellation using a keyboard shortcut.
 
 > [!IMPORTANT]
-> **Experimental v0.2.2.** The Swift binaries have been built successfully on macOS, but switching modes on physical AirPods has not yet been verified. Bose ANC on/off has been verified via the Noise Key CLI on QuietComfort Ultra Headphones (2nd Gen). Raycast and standalone hotkeys have not yet been verified on physical hardware.
+> **Experimental v0.2.3.** AirPods 4 (ANC) mode switching in both directions has been verified via Raycast on macOS 26.2. Bose ANC on/off has been verified via the Noise Key CLI on QuietComfort Ultra Headphones (2nd Gen). Other models and standalone hotkeys have not yet been verified on physical hardware.
 
 ## Features
 
