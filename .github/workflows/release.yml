@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - Info.plist
+      - docs/release-quickstart-ko.md
       - .github/workflows/release.yml
 permissions:
   contents: read
@@ -42,10 +43,13 @@ jobs:
             echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
       - name: Test
+        if: steps.version.outputs.exists == 'false' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[refresh-assets]')
         run: bash test.sh
       - name: Build universal binaries and packages
+        if: steps.version.outputs.exists == 'false' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[refresh-assets]')
         run: bash build.sh && bash package.sh
       - name: Verify packages and produce checksums
+        if: steps.version.outputs.exists == 'false' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[refresh-assets]')
         run: |
           set -euo pipefail
           lipo bin/airpods-noise -verify_arch arm64 x86_64
@@ -74,7 +78,7 @@ jobs:
             dist/Raycast-AirPodsNoiseKey.zip \
             dist/SHA256SUMS
       - name: Refresh existing release assets
-        if: steps.version.outputs.exists == 'true'
+        if: steps.version.outputs.exists == 'true' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[refresh-assets]'))
         env:
           TAG: ${{ steps.version.outputs.tag }}
         run: |

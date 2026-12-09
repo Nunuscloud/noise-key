@@ -18,7 +18,18 @@
 
 1. `AirPodsNoiseKey-macOS.zip` 다운로드 및 압축 해제
 2. 앱을 응용 프로그램 폴더로 이동 후 실행
-3. `Control + Option + N`으로 노이즈 캔슬링 전환
+3. 시스템 설정 → 개인정보 보호 및 보안 → 손쉬운 사용에서 **AirPodsNoiseKey** 허용
+4. `Control + Option + N`으로 노이즈 캔슬링 전환
+
+### 손쉬운 사용 권한 오류가 발생하는 경우
+
+`Allow Accessibility for this app (or Raycast)` 메시지가 표시되면 위 권한 설정이 필요합니다.
+
+- 목록에 앱이 없다면 `+` 버튼으로 응용 프로그램 폴더의 `AirPodsNoiseKey.app`을 추가합니다.
+- 권한 허용 후에도 오류가 발생하면 앱을 종료하고 다시 실행합니다.
+- Raycast 사용자는 동일한 설정에서 Raycast를 허용합니다.
+
+AirPods의 소음 제어 메뉴를 조작하기 위해 필요한 권한입니다.
 
 ### 참고 사항
 

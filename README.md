@@ -79,7 +79,7 @@ The Raycast registration and hotkey assignment were verified on macOS 26.2. Actu
 ### Standalone app
 
 1. Download `AirPodsNoiseKey-macOS.zip` from Releases, extract it, and move AirPodsNoiseKey.app to Applications.
-2. Launch it and grant Accessibility permission in System Settings → Privacy & Security.
+2. Launch it and grant Accessibility permission in System Settings → Privacy & Security → Accessibility. Enable AirPodsNoiseKey, or add the app from Applications using the + button. If the permission alert persists, quit and relaunch the app. For Raycast, enable Raycast instead.
 3. Press Control + Option + N or use the headphones icon in the menu bar.
 
 The app is not notarized. Review the source and build locally if preferred. Avoid assigning the same shortcut to both versions.
