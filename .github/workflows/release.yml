@@ -1,19 +1,82 @@
-name: Experimental release
+name: Release macOS packages
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [".github/workflows/release.yml"]
+    paths:
+      - Info.plist
+      - .github/workflows/release.yml
 permissions:
-  contents: write
+  contents: read
+concurrency:
+  group: release-${{ github.repository }}
+  cancel-in-progress: false
 jobs:
   release:
+    if: github.ref == 'refs/heads/main'
     runs-on: macos-15
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
-      - run: bash test.sh
-      - run: bash build.sh && bash package.sh
-      - run: |
-          gh release view v0.2.1 || gh release create v0.2.1 --target "$GITHUB_SHA" --title "Noise Key v0.2.1 (experimental)" --notes "Experimental AirPods and Bose ANC support. Bose QC Ultra Headphones 2nd Gen CLI verified in both directions. AirPods and hotkeys not yet hardware-tested. Bose requires bosectl. Adds distinct audible ANC confirmation. Ad-hoc signed, not notarized." --prerelease dist/AirPodsNoiseKey-macOS.zip dist/Raycast-AirPodsNoiseKey.zip
+        with:
+          fetch-depth: 0
+      - name: Resolve release version
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Info.plist)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$version"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if gh release view "$tag" --json isDraft,assets > /tmp/noise-release.json 2>/dev/null; then
+            jq -e '(.isDraft | not) and ([.assets[].name] | contains(["AirPodsNoiseKey-macOS.zip","Raycast-AirPodsNoiseKey.zip","SHA256SUMS"]))' /tmp/noise-release.json
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            if git show-ref --verify --quiet "refs/tags/$tag"; then
+              test "$(git rev-list -n1 "$tag")" = "$GITHUB_SHA"
+            fi
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Test
+        if: steps.version.outputs.exists == 'false'
+        run: bash test.sh
+      - name: Build universal binaries and packages
+        if: steps.version.outputs.exists == 'false'
+        run: bash build.sh && bash package.sh
+      - name: Verify packages and produce checksums
+        if: steps.version.outputs.exists == 'false'
+        run: |
+          set -euo pipefail
+          lipo bin/airpods-noise -verify_arch arm64 x86_64
+          lipo dist/AirPodsNoiseKey.app/Contents/MacOS/AirPodsNoiseKey -verify_arch arm64 x86_64
+          codesign --verify --strict bin/airpods-noise
+          codesign --verify --strict dist/AirPodsNoiseKey.app
+          cd dist
+          unzip -tq AirPodsNoiseKey-macOS.zip
+          unzip -tq Raycast-AirPodsNoiseKey.zip
+          shasum -a 256 AirPodsNoiseKey-macOS.zip Raycast-AirPodsNoiseKey.zip > SHA256SUMS
+          shasum -a 256 -c SHA256SUMS
+      - name: Publish prerelease with assets
+        if: steps.version.outputs.exists == 'false'
         env:
-          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          gh release create "$TAG" \
+            --target "$GITHUB_SHA" \
+            --title "Noise Key $TAG (experimental)" \
+            --generate-notes \
+            --notes "Download the Raycast or standalone macOS ZIP below; no local build is required. Bose requires bosectl. Experimental, ad-hoc signed, not notarized." \
+            --prerelease \
+            dist/AirPodsNoiseKey-macOS.zip \
+            dist/Raycast-AirPodsNoiseKey.zip \
+            dist/SHA256SUMS
+      - name: Verify published release assets
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          gh release view "$TAG" --json url,isDraft,assets | tee /tmp/noise-published.json
+          jq -e '(.isDraft | not) and ([.assets[].name] | contains(["AirPodsNoiseKey-macOS.zip","Raycast-AirPodsNoiseKey.zip","SHA256SUMS"]))' /tmp/noise-published.json

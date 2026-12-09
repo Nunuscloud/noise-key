@@ -3,7 +3,7 @@
 A small macOS utility for switching headphone noise cancellation using a keyboard shortcut.
 
 > [!IMPORTANT]
-> **Experimental v0.2.1.** The Swift binaries have been built successfully on macOS, but switching modes on physical AirPods has not yet been verified. Bose ANC on/off has been verified via the Noise Key CLI on QuietComfort Ultra Headphones (2nd Gen). Raycast and standalone hotkeys have not yet been verified on physical hardware.
+> **Experimental v0.2.2.** The Swift binaries have been built successfully on macOS, but switching modes on physical AirPods has not yet been verified. Bose ANC on/off has been verified via the Noise Key CLI on QuietComfort Ultra Headphones (2nd Gen). Raycast and standalone hotkeys have not yet been verified on physical hardware.
 
 ## Features
 
@@ -22,7 +22,21 @@ A small macOS utility for switching headphone noise cancellation using a keyboar
 - Sound must be configured to always appear in the menu bar.
 - Accessibility permission for the AirPods backend (standalone app or Raycast execution context).
 
-## Build
+## Download (no build required)
+
+Open [GitHub Releases](https://github.com/nunucloud/noise-key/releases) and select the newest published version.
+
+| Asset | Use |
+| --- | --- |
+| `Raycast-AirPodsNoiseKey.zip` | Raycast users |
+| `AirPodsNoiseKey-macOS.zip` | Standalone menu bar app |
+| `SHA256SUMS` | Optional integrity verification |
+
+Both ZIPs contain prebuilt universal Apple Silicon / Intel binaries. No Xcode or local compilation is required. Bose still requires bosectl; downloads are ad-hoc signed, not notarized.
+
+To verify downloads, place the ZIPs and checksum file together and run `shasum -a 256 -c SHA256SUMS`.
+
+## Build (developers only)
 
 Install Xcode Command Line Tools, then run:
 
@@ -32,6 +46,10 @@ bash package.sh
 ```
 
 The packages appear in `dist/`. Builds use ad-hoc signing, not Apple notarization.
+
+### Release automation
+
+On main, bump `CFBundleShortVersionString` and `CFBundleVersion` in `Info.plist`. GitHub Actions tests, builds universal binaries, checks signatures and ZIP integrity, generates SHA-256 checksums and creates the corresponding versioned prerelease with all three assets. It also supports manual dispatch; an existing complete release is not overwritten.
 
 ## Usage
 
@@ -60,7 +78,7 @@ The Raycast registration and hotkey assignment were verified on macOS 26.2. Actu
 
 ### Standalone app
 
-1. Extract and move AirPodsNoiseKey.app to Applications.
+1. Download `AirPodsNoiseKey-macOS.zip` from Releases, extract it, and move AirPodsNoiseKey.app to Applications.
 2. Launch it and grant Accessibility permission in System Settings → Privacy & Security.
 3. Press Control + Option + N or use the headphones icon in the menu bar.
 
