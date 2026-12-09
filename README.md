@@ -36,11 +36,26 @@ The packages appear in `dist/`. Builds use ad-hoc signing, not Apple notarizatio
 
 ### Raycast
 
-1. Extract the Raycast archive to a permanent location.
-2. Open Raycast Settings → Script Commands → Add Script Directory.
-3. Select the extracted folder.
-4. Search for "Toggle Headphone Noise Cancellation" and assign a hotkey.
-5. Grant Accessibility permission if requested.
+Download and extract `Raycast-AirPodsNoiseKey.zip` from [Releases](https://github.com/nunucloud/noise-key/releases), or build from source. From the extracted folder (or source checkout), optionally install the script to a stable location:
+
+```sh
+bash install-raycast.sh
+```
+
+The helper copies the command and binary to `~/Library/Application Support/NoiseKey/Raycast`. It does not modify Raycast's private settings. Alternatively, register the extracted folder directly (keep it in place).
+
+**Register in Raycast**
+
+1. Open Raycast and press **⌘ ,** to open Settings.
+2. Select **Extensions** → **Script Commands** in the list.
+3. On the right, click **Add Directories**.
+4. In the folder picker press **⌘ ⇧ G**, paste the script directory printed by the installer, press Return, then click **Open**.
+5. Search Extensions for **Toggle Headphone Noise Cancellation**.
+6. Select the script and click **Record Hotkey** in its Hotkey column.
+7. Press **⌃ ⌥ N** (or your preferred combination). Raycast displays “Your new hotkey is set!”.
+8. Close Settings and press the shortcut with your headphones connected. For AirPods, grant Accessibility permission when needed; for Bose, install bosectl as described below.
+
+The Raycast registration and hotkey assignment were verified on macOS 26.2. Actual toggling from the Raycast hotkey remains unverified; the Bose CLI was tested in both directions.
 
 ### Standalone app
 
