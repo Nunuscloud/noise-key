@@ -69,11 +69,22 @@ jobs:
             --target "$GITHUB_SHA" \
             --title "Noise Key $TAG (experimental)" \
             --generate-notes \
-            --notes "Download the Raycast or standalone macOS ZIP below; no local build is required. Bose requires bosectl. Experimental, ad-hoc signed, not notarized." \
+            --notes-file docs/release-quickstart-ko.md \
             --prerelease \
             dist/AirPodsNoiseKey-macOS.zip \
             dist/Raycast-AirPodsNoiseKey.zip \
             dist/SHA256SUMS
+      - name: Add Korean quickstart to existing release
+        if: steps.version.outputs.exists == 'true'
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          gh release view "$TAG" --json body --jq .body > /tmp/noise-existing-notes.md
+          if ! grep -Fq '<!-- noise-key-quickstart-ko -->' /tmp/noise-existing-notes.md; then
+            { cat docs/release-quickstart-ko.md; printf '\n---\n\n'; cat /tmp/noise-existing-notes.md; } > /tmp/noise-updated-notes.md
+            gh release edit "$TAG" --notes-file /tmp/noise-updated-notes.md
+          fi
       - name: Verify published release assets
         env:
           TAG: ${{ steps.version.outputs.tag }}
