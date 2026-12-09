@@ -3,7 +3,7 @@
 Toggle headphone noise cancellation on macOS with a keyboard shortcut.
 
 - **AirPods**: Noise Cancellation ↔ Off
-- **Bose**: ANC on/off (QC Ultra 2nd Gen built in; other models via [bosectl](https://github.com/aaronsb/bosectl))
+- **Bose**: ANC on/off for every model [bosectl](https://github.com/aaronsb/bosectl) supports. The built-in path (no install) is tested on QC Ultra Headphones (2nd Gen); if it can't read the setting, an installed bosectl is used. Device reports welcome.
 - Ping on ON, Pop on OFF
 - Universal Apple Silicon / Intel binaries
 - Daily check for new releases (the only network request; can be disabled)
