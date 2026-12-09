@@ -107,15 +107,27 @@ final class BmapSession: NSObject, IOBluetoothRFCOMMChannelDelegate {
     }
 }
 
-func connectedBoseDevice(outputName: String?) -> IOBluetoothDevice? {
+func pairedBluetoothDevices() -> [IOBluetoothDevice] {
+    IOBluetoothDevice.pairedDevices() as? [IOBluetoothDevice] ?? []
+}
+
+/// Without Bluetooth permission macOS still lists paired devices but reports every one
+/// (even an in-use trackpad) as disconnected, and refuses RFCOMM.
+func bluetoothAccessLooksBlocked(_ paired: [IOBluetoothDevice]) -> Bool {
+    !paired.isEmpty && !paired.contains { $0.isConnected() }
+}
+
+let bluetoothBlockedMessage = "Bluetooth access is blocked for the app running Noise Key. Allow it in System Settings → Privacy & Security → Bluetooth, then relaunch that app."
+
+/// Pick the headset by name rather than connection state, which permission can hide.
+func boseDevice(outputName: String?, paired: [IOBluetoothDevice]) -> IOBluetoothDevice? {
     let env = ProcessInfo.processInfo.environment
     if let mac = env["BOSE_MAC"] ?? env["BMAP_MAC"], !mac.isEmpty, let device = IOBluetoothDevice(addressString: mac) {
-        if !device.isConnected() { _ = device.openConnection() }
         return device
     }
-    let connected = (IOBluetoothDevice.pairedDevices() as? [IOBluetoothDevice] ?? []).filter { $0.isConnected() }
-    if let outputName, let match = connected.first(where: { $0.name == outputName }) { return match }
-    return connected.first { ($0.name ?? "").localizedCaseInsensitiveContains("Bose") }
+    let bose = paired.filter { ($0.name ?? "").localizedCaseInsensitiveContains("Bose") }
+    if let outputName, let match = paired.first(where: { $0.name == outputName }) { return match }
+    return bose.first { $0.isConnected() } ?? bose.first
 }
 
 func toggleBoseNative(outputName: String? = defaultOutputName()) throws -> String {
@@ -123,13 +135,17 @@ func toggleBoseNative(outputName: String? = defaultOutputName()) throws -> Strin
     if let model = env["BMAP_DEVICE"], !model.isEmpty, !["qc_ultra2", "qc_ultra2_earbuds", "ultra_open"].contains(model) {
         throw NativeBoseError.unavailable("model \(model) is not handled natively")
     }
-    guard let device = connectedBoseDevice(outputName: outputName) else {
-        throw NativeBoseError.unavailable("No connected Bose headphones found.")
+    let paired = pairedBluetoothDevices()
+    let blocked = bluetoothAccessLooksBlocked(paired)
+    guard let device = boseDevice(outputName: outputName, paired: paired) else {
+        throw NativeBoseError.unavailable(blocked ? bluetoothBlockedMessage : "No paired Bose headphones found.")
     }
+    if !device.isConnected() && !blocked { _ = device.openConnection() }
     let session = BmapSession()
     if !session.open(device) {
-        // macOS may not have registered the headset's services yet: query SDP once and retry.
         session.close()
+        if blocked { throw NativeBoseError.unavailable(bluetoothBlockedMessage) }
+        // macOS may not have registered the headset's services yet: query SDP once and retry.
         _ = device.performSDPQuery(nil)
         session.pump(timeout: 1.5)
         guard session.open(device) else {

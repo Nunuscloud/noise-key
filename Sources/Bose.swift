@@ -130,7 +130,8 @@ func toggleBoseAuto() throws -> String {
     do { return try toggleBoseNative() }
     catch NativeBoseError.failed(let reason) { throw NoiseError.message(reason) }
     catch NativeBoseError.unavailable(let reason) {
-        guard (try? bosectlPath()) != nil else { throw NoiseError.message(reason) }
+        // bosectl would hit the same permission wall; report the real cause instead.
+        guard reason != bluetoothBlockedMessage, (try? bosectlPath()) != nil else { throw NoiseError.message(reason) }
         if let result = try toggleBoseFast() { return result }
         return try toggleBose()
     }
