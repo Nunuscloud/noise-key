@@ -1,26 +1,19 @@
 import Foundation
 import IOBluetooth
 
-// Native Bose ANC toggle over BMAP (Bose Messaging And Protocol) via IOBluetooth RFCOMM.
-// Protocol details ported from bosectl (MIT, Copyright (c) 2026 Aaron Bockelie):
-// https://github.com/aaronsb/bosectl — see THIRD_PARTY_NOTICES.md.
-//
-// Models differ in channel and in what "noise cancelling" is, so the control is found by
-// reading, never guessed from the name (per-model notes in bosectl's pybmap/devices):
-//   [31,10] AudioSettings anc_toggle  QC Ultra (2nd Gen) family, channel 2
-//   [31,3]  mode Quiet <-> Aware       QC45, QuietComfort Headphones, QC Earbuds, channel 8
-//   [1,6]   ANR high <-> off           QC35 (needs a GET [0,1] first), channel 8
-//   [1,5]   CNC step 0 <-> max         Noise Cancelling 700 (needs notifications [9,2]), channel 8
+// Bose ANC over BMAP (IOBluetooth RFCOMM), ported from bosectl (MIT): https://github.com/aaronsb/bosectl
+// The control is detected by reading, not by model name: [31,10] QC Ultra 2, [31,3] QC45/QC Headphones/
+// QC Earbuds, [1,6] QC35, [1,5] NC700.
 
 let bmapChannels: [BluetoothRFCOMMChannelID] = [2, 8, 9]
 let bmapOpGet: UInt8 = 1, bmapOpSetGet: UInt8 = 2, bmapOpError: UInt8 = 4, bmapOpStart: UInt8 = 5
 let bmapNC700Notifications: [UInt8] = [0x01, 0x00, 0x05, 0x02, 0x37]
 
 enum BoseAncControl: Equatable {
-    case audioSettings([UInt8])          // [cnc_level, auto_cnc, spatial, wind_block, anc_toggle]
-    case mode(UInt8)                     // 0 = Quiet, 1 = Aware, 2+ = custom
-    case anr(UInt8)                      // 0 = off, 1 = high, 2 = wind, 3 = low
-    case cnc(level: UInt8, max: UInt8)   // 0 = most cancelling
+    case audioSettings([UInt8])          // byte 4 = anc_toggle
+    case mode(UInt8)                     // 0 Quiet, 1 Aware
+    case anr(UInt8)                      // 0 off
+    case cnc(level: UInt8, max: UInt8)   // 0 most cancelling
 
     var isOn: Bool {
         switch self {
@@ -31,7 +24,6 @@ enum BoseAncControl: Equatable {
         }
     }
 
-    /// The same control flipped to the other state.
     var toggled: BoseAncControl {
         switch self {
         case .audioSettings(var p): p[4] = p[4] == 0 ? 1 : 0; return .audioSettings(p)
@@ -51,7 +43,6 @@ func bmapPacket(_ fblock: UInt8, _ function: UInt8, _ op: UInt8, _ payload: [UIn
     [fblock, function, op & 0x0F, UInt8(payload.count)] + payload
 }
 
-/// Split a byte stream into complete frames; a trailing partial frame is ignored.
 func bmapFrames(_ data: [UInt8]) -> [BmapFrame] {
     var frames = [BmapFrame]()
     var i = 0
@@ -65,27 +56,23 @@ func bmapFrames(_ data: [UInt8]) -> [BmapFrame] {
     return frames
 }
 
-/// The device's answer for an address, skipping unrelated notifications.
 func bmapReply(_ data: [UInt8], _ fblock: UInt8, _ function: UInt8) -> BmapFrame? {
     bmapFrames(data).last { $0.fblock == fblock && $0.function == function }
 }
 
-/// `unavailable`: nothing was written to the headset, so another backend may be tried.
-/// `failed`: a write may have reached the headset; never retry elsewhere (it could double-toggle).
+/// `failed` means a write may have landed, so never retry elsewhere.
 enum NativeBoseError: Error {
     case unavailable(String)
     case failed(String)
 }
 
-/// The request/reply side of a BMAP connection; tests replay recorded exchanges through it.
 protocol BmapLink: AnyObject {
-    /// nil: not written. .some(nil): written, no reply in time.
+    /// nil: not written; .some(nil): written, no reply.
     func request(_ packet: [UInt8], _ fblock: UInt8, _ function: UInt8, timeout: TimeInterval) -> BmapFrame??
     func pump(timeout: TimeInterval, until done: () -> Bool)
 }
 
 extension BmapLink {
-    /// A read; nil when unsupported, unanswered or not sent.
     func get(_ fblock: UInt8, _ function: UInt8, timeout: TimeInterval = 1.5) -> BmapFrame? {
         guard case let .some(frame?) = request(bmapPacket(fblock, function, bmapOpGet), fblock, function, timeout: timeout),
               frame.op != bmapOpError else { return nil }
@@ -116,13 +103,13 @@ final class BmapSession: NSObject, IOBluetoothRFCOMMChannelDelegate, BmapLink {
         buffer.removeAll()
         var bytes = packet
         let status = bytes.withUnsafeMutableBytes { channel.writeSync($0.baseAddress, length: UInt16($0.count)) }
-        guard status == kIOReturnSuccess else { return nil }      // not written
+        guard status == kIOReturnSuccess else { return nil }
         var reply: BmapFrame?
         pump(timeout: timeout) {
             reply = bmapReply(self.buffer, fblock, function)
             return reply != nil || self.closed
         }
-        return .some(reply)                                         // written; reply may be nil
+        return .some(reply)
     }
 
     func close() {
@@ -156,15 +143,13 @@ func pairedBluetoothDevices() -> [IOBluetoothDevice] {
     IOBluetoothDevice.pairedDevices() as? [IOBluetoothDevice] ?? []
 }
 
-/// Without Bluetooth permission macOS still lists paired devices but reports every one
-/// (even an in-use trackpad) as disconnected, and refuses RFCOMM.
+/// Without Bluetooth permission every paired device looks disconnected.
 func bluetoothAccessLooksBlocked(_ paired: [IOBluetoothDevice]) -> Bool {
     !paired.isEmpty && !paired.contains { $0.isConnected() }
 }
 
 let bluetoothBlockedMessage = "Bluetooth access is blocked for the app running Noise Key. Allow it in System Settings → Privacy & Security → Bluetooth, then relaunch that app."
 
-/// Pick the headset by name rather than connection state, which permission can hide.
 func boseDevice(outputName: String?, paired: [IOBluetoothDevice]) -> IOBluetoothDevice? {
     let env = ProcessInfo.processInfo.environment
     if let mac = env["BOSE_MAC"] ?? env["BMAP_MAC"], !mac.isEmpty, let device = IOBluetoothDevice(addressString: mac) {
@@ -175,17 +160,16 @@ func boseDevice(outputName: String?, paired: [IOBluetoothDevice]) -> IOBluetooth
     return bose.first { $0.isConnected() } ?? bose.first
 }
 
-/// Find which ANC control this channel answers, using reads only.
 func detectAncControl(_ session: BmapLink) -> BoseAncControl? {
     if let f = session.get(31, 10), f.payload.count >= 5 { return .audioSettings(Array(f.payload.prefix(5))) }
-    _ = session.get(0, 1, timeout: 1)    // QC35 answers nothing before this init read
+    _ = session.get(0, 1, timeout: 1)    // QC35 init
     if let f = session.get(31, 3), let index = f.payload.first { return .mode(index) }
     if let f = session.get(1, 6), let level = f.payload.first { return .anr(level) }
     if let f = session.get(1, 5), f.payload.count >= 3, f.payload[0] >= 2 { return .cnc(level: f.payload[1], max: f.payload[0] - 1) }
     return nil
 }
 
-/// Read the control back, polling briefly because some firmware applies changes asynchronously.
+/// Polls: some firmware applies changes asynchronously.
 func readAncControl(_ session: BmapLink, like control: BoseAncControl) -> BoseAncControl? {
     let deadline = Date().addingTimeInterval(2)
     var last: BoseAncControl?
@@ -212,7 +196,7 @@ func writeAncControl(_ session: BmapLink, _ target: BoseAncControl) throws {
     case .mode(let index): (fb, fn, op, payload) = (31, 3, bmapOpStart, [index, 0])
     case .anr(let level): (fb, fn, op, payload) = (1, 6, bmapOpSetGet, [level])
     case .cnc(let level, _):
-        // NC700 applies CNC writes but only answers once notifications are on.
+        // NC700 replies only with notifications on.
         _ = session.request(bmapPacket(9, 2, bmapOpSetGet, bmapNC700Notifications), 9, 2, timeout: 1.5)
         (fb, fn, op, payload) = (1, 5, bmapOpSetGet, [level, 1])
     }
@@ -227,7 +211,6 @@ func writeAncControl(_ session: BmapLink, _ target: BoseAncControl) throws {
     }
 }
 
-/// Flip the detected control and confirm it on the headset. Returns the new on/off state.
 func flipAnc(_ session: BmapLink, from current: BoseAncControl) throws -> Bool {
     let target = current.toggled
     try writeAncControl(session, target)
@@ -253,7 +236,7 @@ func toggleBoseNative(outputName: String? = defaultOutputName()) throws -> Strin
         if !ok && !queriedSDP {
             session.close()
             if blocked { throw NativeBoseError.unavailable(bluetoothBlockedMessage) }
-            // macOS may not have registered the headset's services yet: query SDP once and retry.
+            // Services may not be registered yet.
             queriedSDP = true
             _ = device.performSDPQuery(nil)
             session.pump(timeout: 1.5)

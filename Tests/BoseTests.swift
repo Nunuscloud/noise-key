@@ -1,6 +1,6 @@
 import Foundation
 
-/// Plays the headphones' side from a recorded exchange: each packet we send must match the next step.
+/// Replays a recorded exchange; each sent packet must match the next step.
 final class ScriptedLink: BmapLink {
     private var steps: [(send: String, reply: String?)]
     private(set) var mismatch: String?
@@ -20,7 +20,6 @@ final class ScriptedLink: BmapLink {
     func pump(timeout: TimeInterval, until done: () -> Bool) {}
 }
 
-/// Detect then flip over a recorded exchange; returns the new state.
 func replayToggle(_ steps: [(String, String?)]) throws -> Bool {
     let link = ScriptedLink(steps)
     defer { precondition(link.finished, link.mismatch ?? "exchange not finished") }
@@ -74,7 +73,6 @@ func replayToggle(_ steps: [(String, String?)]) throws -> Bool {
         precondition(bmapReply(stream, 31, 10)?.payload == [5, 0, 0, 1, 0])
         precondition(bmapReply([31, 10, 4, 1, 3], 31, 10)?.op == bmapOpError)
         precondition(bmapReply([1, 1, 3, 1, 9], 31, 10) == nil)
-        // ANC control per model: each toggle flips on/off and returns
         let controls: [BoseAncControl] = [.audioSettings([5, 0, 0, 1, 1]), .audioSettings([5, 0, 0, 1, 0]),
                                           .mode(0), .mode(1), .mode(3), .anr(1), .anr(0), .anr(3),
                                           .cnc(level: 0, max: 10), .cnc(level: 10, max: 10), .cnc(level: 5, max: 10)]
@@ -86,8 +84,7 @@ func replayToggle(_ steps: [(String, String?)]) throws -> Bool {
         precondition(BoseAncControl.mode(3).toggled == .mode(1) && BoseAncControl.mode(1).toggled == .mode(0))
         precondition(BoseAncControl.anr(3).toggled == .anr(0) && BoseAncControl.anr(0).toggled == .anr(1))
         precondition(BoseAncControl.cnc(level: 5, max: 10).toggled == .cnc(level: 10, max: 10))
-        // Replayed exchanges. Packets follow bosectl's hardware reports (docs/quietcomfort-45-duran.md,
-        // docs/quietcomfort-headphones-prince.md, NOTES.md NC 700/QC35); replies marked * are synthetic.
+        // From bosectl hardware reports; * = synthetic reply.
         let qcUltra2 = try replayToggle([
             ("1f 0a 01 00", "1f 0a 03 05 05 00 00 01 01"),
             ("1f 0a 02 05 05 00 00 01 00", "1f 0a 03 05 05 00 00 01 00"),
