@@ -9,5 +9,10 @@ import Foundation
             print(message)
         }
         catch { fputs(error.localizedDescription + "\n", stderr); exit(1) }
+        // After the toggle has finished and been reported, so it never delays the shortcut.
+        fflush(stdout)
+        if let version = UpdateChecker().newVersionToAnnounce(current: noiseKeyVersion) {
+            postNotification(updateNotice(version))
+        }
     }
 }

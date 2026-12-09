@@ -5,9 +5,10 @@ Toggle headphone noise cancellation on macOS with a keyboard shortcut.
 - **AirPods**: Noise Cancellation ↔ Off
 - **Bose**: ANC on/off (QC Ultra 2nd Gen built in; other models via [bosectl](https://github.com/aaronsb/bosectl))
 - Ping on ON, Pop on OFF
-- Universal Apple Silicon / Intel binaries, no network access
+- Universal Apple Silicon / Intel binaries
+- Daily check for new releases (the only network request; can be disabled)
 
-> Experimental. Verified with AirPods 4 (ANC) and Bose QC Ultra Headphones (2nd Gen) on macOS 26.2.
+Verified with AirPods 4 (ANC) and Bose QC Ultra Headphones (2nd Gen) on macOS 26.2.
 
 ## Requirements
 
@@ -18,7 +19,7 @@ Toggle headphone noise cancellation on macOS with a keyboard shortcut.
 
 ## Install
 
-Download from [Releases](https://github.com/nunucloud/noise-key/releases).
+Download from [Releases](https://github.com/nunucloud/noise-key/releases). To get notified on GitHub as well, use **Watch → Custom → Releases** on this repository.
 
 ### Raycast / Tinycast
 
@@ -44,11 +45,18 @@ Don't assign the same shortcut to both versions. Builds are ad-hoc signed, not n
 | `NOISE_KEY_SILENT=1` | Mute sound feedback |
 | `BOSE_MAC` | Pick a Bose device explicitly |
 | `BMAP_DEVICE` | Model for the bosectl fallback |
+| `NOISE_KEY_NO_UPDATE_CHECK=1` | Disable the daily update check |
+
+## Troubleshooting
+
+- "Select your AirPods or Bose headphones…": the sound output is not a supported headset.
+- "Bluetooth access is blocked…": allow the launcher in Privacy & Security → **Bluetooth** (separate from Accessibility).
 
 ## Notes
 
 - AirPods are controlled through the Sound menu via Accessibility. The menu may flash briefly, and macOS UI changes can break it.
 - Bose is controlled directly over Bluetooth (BMAP). For models the built-in path can't read, an installed bosectl is used.
+- The update check asks the GitHub API for the latest release at most once a day, sends no identifiers, and shows a notification once per new version.
 
 ## Build
 

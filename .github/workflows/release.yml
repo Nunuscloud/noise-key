@@ -64,17 +64,16 @@ jobs:
           unzip -Z1 Raycast-AirPodsNoiseKey.zip | grep -Fx "Raycast-AirPodsNoiseKey/noise-key.png"
           shasum -a 256 AirPodsNoiseKey-macOS.zip Raycast-AirPodsNoiseKey.zip > SHA256SUMS
           shasum -a 256 -c SHA256SUMS
-      - name: Publish prerelease with assets
+      - name: Publish release with assets
         if: steps.version.outputs.exists == 'false'
         env:
           TAG: ${{ steps.version.outputs.tag }}
         run: |
           gh release create "$TAG" \
             --target "$GITHUB_SHA" \
-            --title "Noise Key $TAG (experimental)" \
+            --title "Noise Key $TAG" \
             --generate-notes \
             --notes-file docs/release-quickstart-ko.md \
-            --prerelease \
             dist/AirPodsNoiseKey-macOS.zip \
             dist/Raycast-AirPodsNoiseKey.zip \
             dist/SHA256SUMS

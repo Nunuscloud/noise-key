@@ -45,6 +45,24 @@ import Foundation
         precondition(bmapReply(stream, 31, 10)?.payload == [5, 0, 0, 1, 0])
         precondition(bmapReply([31, 10, 4, 1, 3], 31, 10)?.op == bmapOpError)
         precondition(bmapReply([1, 1, 3, 1, 9], 31, 10) == nil)
+        // Update check
+        precondition(isNewerVersion("0.3.1", than: "0.3.0"))
+        precondition(isNewerVersion("v1.0", than: "0.9.9"))
+        precondition(!isNewerVersion("0.3.0", than: "0.3.0"))
+        precondition(!isNewerVersion("0.2.9", than: "0.3.0"))
+        let stateFile = FileManager.default.temporaryDirectory.appendingPathComponent("nk-update-\(UUID().uuidString).json")
+        var clock = Date(timeIntervalSince1970: 1_000_000)
+        var fetches = 0
+        var checker = UpdateChecker(stateURL: stateFile, now: { clock }, fetchLatest: { fetches += 1; return "0.3.1" }, disabled: false)
+        precondition(checker.newVersionToAnnounce(current: "0.3.0") == "0.3.1")      // first sighting announced
+        precondition(checker.newVersionToAnnounce(current: "0.3.0") == nil && fetches == 1)  // within a day: no fetch
+        clock = clock.addingTimeInterval(25 * 3600)
+        precondition(checker.newVersionToAnnounce(current: "0.3.0") == nil && fetches == 2)  // same release not re-announced
+        precondition(checker.knownNewerVersion(current: "0.3.0") == "0.3.1")
+        precondition(checker.knownNewerVersion(current: "0.3.1") == nil)
+        checker.disabled = true
+        precondition(checker.newVersionToAnnounce(current: "0.0.1") == nil)
+        try? FileManager.default.removeItem(at: stateFile)
         print("Bose tests passed")
     }
 }
