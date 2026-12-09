@@ -8,6 +8,7 @@
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleVersion</key><string>5</string>
 <key>CFBundleShortVersionString</key><string>0.2.3</string>
+<key>NSBluetoothAlwaysUsageDescription</key><string>Noise Key toggles noise cancellation on Bose headphones over Bluetooth.</string>
 <key>LSUIElement</key><true/>
 <key>LSMinimumSystemVersion</key><string>26.0</string>
 </dict></plist>

@@ -37,6 +37,14 @@ import Foundation
         precondition(boseInterpreter(shebang: "#!/usr/bin/env python3") == ["/usr/bin/env", "python3"])
         precondition(boseInterpreter(shebang: "#!/Users/n/.local/pipx/venvs/pybmap/bin/python") == ["/Users/n/.local/pipx/venvs/pybmap/bin/python"])
         precondition(boseInterpreter(shebang: "#!/bin/bash") == nil)
+        // BMAP framing (native Bose path)
+        precondition(bmapPacket(31, 10, bmapOpGet) == [31, 10, 1, 0])
+        precondition(bmapPacket(31, 10, bmapOpSetGet, [5, 0, 0, 1, 1]) == [31, 10, 2, 5, 5, 0, 0, 1, 1])
+        let stream: [UInt8] = [1, 1, 3, 1, 9] + [31, 10, 3, 5, 5, 0, 0, 1, 0] + [31, 10, 3, 5]
+        precondition(bmapFrames(stream).count == 2)
+        precondition(bmapReply(stream, 31, 10)?.payload == [5, 0, 0, 1, 0])
+        precondition(bmapReply([31, 10, 4, 1, 3], 31, 10)?.op == bmapOpError)
+        precondition(bmapReply([1, 1, 3, 1, 9], 31, 10) == nil)
         print("Bose tests passed")
     }
 }

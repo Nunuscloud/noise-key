@@ -7,12 +7,12 @@ A small macOS utility for switching headphone noise cancellation using a keyboar
 
 ## Features
 
-- Toggle AirPods Noise Cancellation and Off, or Bose ANC on/off using bosectl.
+- Toggle AirPods Noise Cancellation and Off, or Bose ANC on/off (built-in for QC Ultra 2nd Gen; other models via bosectl).
 - Standalone menu bar app (default hotkey: Control + Option + N).
 - Raycast Script Command with a customizable hotkey.
 - Distinct audible confirmation: Ping for ANC ON, Pop for ANC OFF (successful commands only).
 - Universal Apple Silicon / Intel binaries.
-- AirPods needs no third-party runtime dependencies. Bose requires bosectl. Noise Key itself sends no network requests or telemetry.
+- AirPods and Bose QC Ultra (2nd Gen) need no third-party runtime dependencies. Other Bose models require bosectl. Noise Key itself sends no network requests or telemetry.
 
 ## Requirements
 
@@ -32,7 +32,7 @@ Open [GitHub Releases](https://github.com/nunucloud/noise-key/releases) and sele
 | `AirPodsNoiseKey-macOS.zip` | Standalone menu bar app |
 | `SHA256SUMS` | Optional integrity verification |
 
-Both ZIPs contain prebuilt universal Apple Silicon / Intel binaries. No Xcode or local compilation is required. Bose still requires bosectl; downloads are ad-hoc signed, not notarized.
+Both ZIPs contain prebuilt universal Apple Silicon / Intel binaries. No Xcode or local compilation is required. Bose models other than QC Ultra (2nd Gen) still require bosectl; downloads are ad-hoc signed, not notarized.
 
 To verify downloads, place the ZIPs and checksum file together and run `shasum -a 256 -c SHA256SUMS`.
 
@@ -72,7 +72,7 @@ The helper copies the command and binary to `~/Library/Application Support/Noise
 5. Search Extensions for **Toggle Headphone Noise Cancellation**.
 6. Select the script and click **Record Hotkey** in its Hotkey column.
 7. Press **⌃ ⌥ N** (or your preferred combination). Raycast displays “Your new hotkey is set!”.
-8. Close Settings and press the shortcut with your headphones connected. For AirPods, grant Accessibility permission when needed; for Bose, install bosectl as described below.
+8. Close Settings and press the shortcut with your headphones connected. For AirPods, grant Accessibility permission when needed; for Bose, grant Bluetooth permission when asked.
 
 The Raycast registration and hotkey assignment were verified on macOS 26.2. Actual toggling from the Raycast hotkey remains unverified; the Bose CLI was tested in both directions.
 
@@ -93,16 +93,12 @@ On successful ANC changes, Noise Key plays a short macOS system sound (Ping for 
 AirPods listening modes are controlled through the macOS Accessibility API and Sound menu. The menu may briefly appear when toggling. UI changes in macOS releases may break selectors. Current mode matching targets English, Korean and Japanese labels.
 
 ### Bose (experimental)
- 
-Install [bosectl](https://github.com/aaronsb/bosectl) using its upstream instructions, for example:
- 
-```sh
-git clone https://github.com/aaronsb/bosectl.git
-pipx install ./bosectl/python
-bosectl anc
-```
- 
-The device must support the upstream ANC toggle and return `on` or `off`. Select a Bose-named device as the default audio output. Noise Key searches ~/.local/bin, /opt/homebrew/bin and /usr/local/bin for bosectl. Pair only one supported Bose device when using automatic discovery, or configure BOSE_MAC and BMAP_DEVICE in the launching environment as documented upstream. Bluetooth permission may be required. The toggle reads the ANC setting, writes its opposite and reads it back over a single Bluetooth session, using the pybmap library that ships with bosectl (falling back to two bosectl CLI calls if that library can't be loaded). This does not switch to Aware mode. Unsupported devices or failed verification produce an error. Verified on Bose QuietComfort Ultra Headphones (2nd Gen), macOS 26.2, on December 9, 2026: default device detection, OFF → ON and ON → OFF, including state readback. A brief audio interruption was reported when changing ANC via bosectl; playback resumed automatically. Other Bose models are unverified.
+
+Noise Key talks to Bose headphones directly over Bluetooth (BMAP over RFCOMM via IOBluetooth); nothing needs to be installed. Select a Bose-named device as the default audio output and grant Bluetooth permission (to the app, or to the launcher running the script) when asked. The toggle reads the ANC setting, writes its opposite and reads it back in one Bluetooth session. This does not switch to Aware mode. Failed verification produces an error. Set BOSE_MAC in the launching environment to pick a device explicitly.
+
+The built-in path targets QuietComfort Ultra Headphones (2nd Gen) and models exposing the same ANC setting. For other models, install [bosectl](https://github.com/aaronsb/bosectl) (for example `pipx install ./bosectl/python` from a clone); Noise Key uses it automatically, from ~/.local/bin, /opt/homebrew/bin or /usr/local/bin, when the built-in path can't reach the setting and nothing has been written to the headphones. BMAP_DEVICE selects the upstream model.
+
+bosectl's earlier CLI path was verified on QuietComfort Ultra Headphones (2nd Gen), macOS 26.2, on December 9, 2026 (OFF → ON and ON → OFF with readback). A brief audio interruption may occur when changing ANC. The built-in path and other Bose models are unverified on hardware. The BMAP protocol details are ported from bosectl (MIT); see THIRD_PARTY_NOTICES.md.
  
 Run `bash test.sh` for mock-based Bose toggle tests.
 

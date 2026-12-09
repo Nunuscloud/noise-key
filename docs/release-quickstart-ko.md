@@ -35,6 +35,6 @@ AirPods의 소음 제어 메뉴를 조작하기 위해 필요한 권한입니다
 
 - macOS 26 이상 지원
 - AirPods: 손쉬운 사용 권한 허용, 듣기 모드 '끔' 활성화 필요 (AirPods 4 ANC / macOS 26.2 / Raycast 검증 완료)
-- Bose: [bosectl](https://github.com/aaronsb/bosectl) 설치 필요 (QC Ultra 2세대 CLI 검증 완료, 기타 모델 미검증)
+- Bose: QC Ultra 2세대는 별도 설치 없이 동작(첫 실행 시 Bluetooth 권한 허용), 기타 모델은 [bosectl](https://github.com/aaronsb/bosectl) 설치 필요
 - Apple 공증 미완료
 <!-- noise-key-quickstart-ko-end -->

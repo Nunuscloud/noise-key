@@ -124,10 +124,16 @@ func toggleBoseFast() throws -> String? {
     }
 }
 
-/// Prefer the single-session helper; use the CLI only when the helper could not start.
+/// Native IOBluetooth first (no install needed). Only when nothing was written to the
+/// headset, fall back to an installed bosectl for models the native path doesn't cover.
 func toggleBoseAuto() throws -> String {
-    if let result = try toggleBoseFast() { return result }
-    return try toggleBose()
+    do { return try toggleBoseNative() }
+    catch NativeBoseError.failed(let reason) { throw NoiseError.message(reason) }
+    catch NativeBoseError.unavailable(let reason) {
+        guard (try? bosectlPath()) != nil else { throw NoiseError.message(reason) }
+        if let result = try toggleBoseFast() { return result }
+        return try toggleBose()
+    }
 }
 
 /// The default output is not a supported headset (e.g. built-in speakers).
