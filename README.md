@@ -3,7 +3,7 @@
 Toggle headphone noise cancellation on macOS with a keyboard shortcut.
 
 - **AirPods**: Noise Cancellation ↔ Off
-- **Bose**: ANC on/off for every model [bosectl](https://github.com/aaronsb/bosectl) supports. The built-in path (no install) is tested on QC Ultra Headphones (2nd Gen); if it can't read the setting, an installed bosectl is used. Device reports welcome.
+- **Bose**: ANC on/off, built in (no install). Tested on QC Ultra Headphones (2nd Gen). QC35, QC45, Noise Cancelling 700, QuietComfort Headphones and QC Earbuds follow [bosectl](https://github.com/aaronsb/bosectl)'s protocol notes but are untested on hardware; models with modes toggle Quiet ↔ Aware. Device reports welcome.
 - Ping on ON, Pop on OFF
 - Universal Apple Silicon / Intel binaries
 - Daily check for new releases (the only network request; can be disabled)
@@ -55,7 +55,7 @@ Don't assign the same shortcut to both versions. Builds are ad-hoc signed, not n
 ## Notes
 
 - AirPods are controlled through the Sound menu via Accessibility. The menu may flash briefly, and macOS UI changes can break it.
-- Bose is controlled directly over Bluetooth (BMAP). For models the built-in path can't read, an installed bosectl is used.
+- Bose is controlled directly over Bluetooth (BMAP): the app reads which noise control the headset answers, then writes only that one. If nothing answers, an installed bosectl is tried.
 - The update check asks the GitHub API for the latest release at most once a day, sends no identifiers, and shows a notification once per new version.
 
 ## Build
