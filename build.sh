@@ -5,8 +5,8 @@ mkdir -p bin dist/AirPodsNoiseKey.app/Contents/MacOS
 CACHE="$(mktemp -d)"
 trap 'rm -rf "$CACHE"' EXIT
 for arch in arm64 x86_64; do
-  swiftc -module-cache-path "$CACHE" -target "$arch-apple-macos14.0" Sources/Noise.swift Sources/CLI.swift -o "$CACHE/cli-$arch"
-  swiftc -module-cache-path "$CACHE" -target "$arch-apple-macos14.0" Sources/Noise.swift Sources/App.swift -o "$CACHE/app-$arch"
+  swiftc -module-cache-path "$CACHE" -target "$arch-apple-macos14.0" Sources/Noise.swift Sources/Bose.swift Sources/CLI.swift -o "$CACHE/cli-$arch"
+  swiftc -module-cache-path "$CACHE" -target "$arch-apple-macos14.0" Sources/Noise.swift Sources/Bose.swift Sources/App.swift -o "$CACHE/app-$arch"
 done
 lipo -create "$CACHE/cli-arm64" "$CACHE/cli-x86_64" -output bin/airpods-noise
 lipo -create "$CACHE/app-arm64" "$CACHE/app-x86_64" -output dist/AirPodsNoiseKey.app/Contents/MacOS/AirPodsNoiseKey

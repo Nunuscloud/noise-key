@@ -1,10 +1,10 @@
 #!/bin/bash
 # @raycast.schemaVersion 1
-# @raycast.title Toggle AirPods Noise Cancellation
+# @raycast.title Toggle Headphone Noise Cancellation
 # @raycast.mode compact
 # @raycast.icon 🎧
-# @raycast.packageName AirPods Noise Key
-# @raycast.description Toggle Noise Cancellation and Off on connected AirPods.
+# @raycast.packageName Noise Key
+# @raycast.description Toggle ANC on compatible AirPods or Bose headphones.
 
 set -euo pipefail
 cd "$(dirname "$0")"
