@@ -3,8 +3,8 @@ import Foundation
 // Once-a-day check for a newer GitHub release. It sends one anonymous GET to the
 // GitHub API (no identifiers) and can be disabled with NOISE_KEY_NO_UPDATE_CHECK=1.
 
-let releasesPageURL = URL(string: "https://github.com/nunucloud/noise-key/releases/latest")!
-let latestReleaseAPI = URL(string: "https://api.github.com/repos/nunucloud/noise-key/releases/latest")!
+let releasesPageURL = URL(string: "https://github.com/Nunuscloud/noise-key/releases/latest")!
+let latestReleaseAPI = URL(string: "https://api.github.com/repos/Nunuscloud/noise-key/releases/latest")!
 
 /// Numeric dotted-version compare; a leading "v" and non-numeric suffixes are ignored.
 func isNewerVersion(_ candidate: String, than current: String) -> Bool {

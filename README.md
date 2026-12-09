@@ -19,7 +19,7 @@ Verified with AirPods 4 (ANC) and Bose QC Ultra Headphones (2nd Gen) on macOS 26
 
 ## Install
 
-Download from [Releases](https://github.com/nunucloud/noise-key/releases). To get notified on GitHub as well, use **Watch → Custom → Releases** on this repository.
+Download from [Releases](https://github.com/Nunuscloud/noise-key/releases). To get notified on GitHub as well, use **Watch → Custom → Releases** on this repository.
 
 ### Raycast / Tinycast
 
