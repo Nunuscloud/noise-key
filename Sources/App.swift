@@ -28,7 +28,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSWorkspace.shared.open(URL(string:"x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
     }
     @objc func toggle() {
-        do { show(try toggleActiveNoise()) } catch { show(error.localizedDescription) }
+        do { let result = try toggleActiveNoise(); playNoiseFeedback(result); show(result) } catch { show(error.localizedDescription) }
     }
     func show(_ message: String) {
         let alert = NSAlert()

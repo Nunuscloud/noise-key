@@ -3,13 +3,14 @@
 A small macOS utility for switching headphone noise cancellation using a keyboard shortcut.
 
 > [!IMPORTANT]
-> **Experimental v0.2.0.** The Swift binaries have been built successfully on macOS, but switching modes on physical AirPods has not yet been verified. Bose ANC on/off has been verified via the Noise Key CLI on QuietComfort Ultra Headphones (2nd Gen). Raycast and standalone hotkeys have not yet been verified on physical hardware.
+> **Experimental v0.2.1.** The Swift binaries have been built successfully on macOS, but switching modes on physical AirPods has not yet been verified. Bose ANC on/off has been verified via the Noise Key CLI on QuietComfort Ultra Headphones (2nd Gen). Raycast and standalone hotkeys have not yet been verified on physical hardware.
 
 ## Features
 
 - Toggle AirPods Noise Cancellation and Off, or Bose ANC on/off using bosectl.
 - Standalone menu bar app (default hotkey: Control + Option + N).
 - Raycast Script Command with a customizable hotkey.
+- Distinct audible confirmation: Ping for ANC ON, Pop for ANC OFF (successful commands only).
 - Universal Apple Silicon / Intel binaries.
 - AirPods needs no third-party runtime dependencies. Bose requires bosectl. Noise Key itself sends no network requests or telemetry.
 
@@ -64,6 +65,10 @@ The Raycast registration and hotkey assignment were verified on macOS 26.2. Actu
 3. Press Control + Option + N or use the headphones icon in the menu bar.
 
 The app is not notarized. Review the source and build locally if preferred. Avoid assigning the same shortcut to both versions.
+
+## Sound feedback
+
+On successful ANC changes, Noise Key plays a short macOS system sound (Ping for ON, Pop for OFF) at reduced volume. Set `NOISE_KEY_SILENT=1` in the launching environment to mute feedback. Playback errors do not affect the ANC result.
 
 ## Implementation and limitations
 

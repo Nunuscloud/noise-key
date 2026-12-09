@@ -14,6 +14,6 @@ jobs:
       - run: bash test.sh
       - run: bash build.sh && bash package.sh
       - run: |
-          gh release view v0.2.0 || gh release create v0.2.0 --target "$GITHUB_SHA" --title "Noise Key v0.2.0 (experimental)" --notes "Experimental AirPods and Bose ANC support. Bose QC Ultra Headphones 2nd Gen CLI verified in both directions. AirPods and hotkeys not yet hardware-tested. Bose requires bosectl. Ad-hoc signed, not notarized." --prerelease dist/AirPodsNoiseKey-macOS.zip dist/Raycast-AirPodsNoiseKey.zip
+          gh release view v0.2.1 || gh release create v0.2.1 --target "$GITHUB_SHA" --title "Noise Key v0.2.1 (experimental)" --notes "Experimental AirPods and Bose ANC support. Bose QC Ultra Headphones 2nd Gen CLI verified in both directions. AirPods and hotkeys not yet hardware-tested. Bose requires bosectl. Adds distinct audible ANC confirmation. Ad-hoc signed, not notarized." --prerelease dist/AirPodsNoiseKey-macOS.zip dist/Raycast-AirPodsNoiseKey.zip
         env:
           GH_TOKEN: ${{ github.token }}
