@@ -1,14 +1,18 @@
 # Noise Key
 
-Toggle headphone noise cancellation on macOS with a keyboard shortcut.
+Toggle headphone noise cancellation on macOS with one shortcut. Ping on ON, Pop on OFF.
 
-- **AirPods**: Noise Cancellation ↔ Off
-- **Bose**: ANC on/off, built in (no install). Tested on QC Ultra Headphones (2nd Gen). QC35, QC45, Noise Cancelling 700, QuietComfort Headphones and QC Earbuds follow [bosectl](https://github.com/aaronsb/bosectl)'s protocol notes but are untested on hardware; models with modes toggle Quiet ↔ Aware. Device reports welcome.
-- Ping on ON, Pop on OFF
-- Universal Apple Silicon / Intel binaries
-- Daily check for new releases (the only network request; can be disabled)
+## Supported headphones
 
-Verified with AirPods 4 (ANC) and Bose QC Ultra Headphones (2nd Gen) on macOS 26.2.
+| Headphones | Toggle | Status |
+| --- | --- | --- |
+| AirPods with ANC | Noise Cancellation ↔ Off | Tested (AirPods 4) |
+| Bose QC Ultra Headphones (2nd Gen) | ANC on ↔ off | Tested |
+| Bose QC45, QuietComfort Headphones, QC Earbuds | Quiet ↔ Aware | Untested |
+| Bose QC35 | ANC high ↔ off | Untested |
+| Bose Noise Cancelling 700 | Most ↔ least cancelling | Untested |
+
+Tested on macOS 26.2. Untested models follow [bosectl](https://github.com/aaronsb/bosectl)'s protocol notes; if you own one, please report whether it works.
 
 ## Requirements
 
@@ -19,44 +23,36 @@ Verified with AirPods 4 (ANC) and Bose QC Ultra Headphones (2nd Gen) on macOS 26
 
 ## Install
 
-Download from [Releases](https://github.com/Nunuscloud/noise-key/releases). To get notified on GitHub as well, use **Watch → Custom → Releases** on this repository.
+Download from [Releases](https://github.com/Nunuscloud/noise-key/releases). Builds are ad-hoc signed, not notarized. Use one of the two versions below, not both.
 
-### Raycast / Tinycast
+**Raycast / Tinycast**
 
-1. Extract `Raycast-AirPodsNoiseKey.zip` and run `bash install-raycast.sh`. The script is installed to `~/Library/Application Support/NoiseKey/Raycast`.
-2. Register that folder:
-   - **Raycast**: Settings → Extensions → Script Commands → Add Directories
-   - **Tinycast**: Settings → Commands → Import Raycast Scripts
+1. Extract `Raycast-AirPodsNoiseKey.zip` and run `bash install-raycast.sh`.
+2. Add `~/Library/Application Support/NoiseKey/Raycast`:
+   - Raycast: Settings → Extensions → Script Commands → Add Directories
+   - Tinycast: Settings → Commands → Import Raycast Scripts
 3. Assign a shortcut to **Toggle Headphone Noise Cancellation** (e.g. ⌃⌥N).
 4. Allow Accessibility (AirPods) and Bluetooth (Bose) for the launcher.
 
-### Standalone app
+**Standalone app**
 
 1. Extract `AirPodsNoiseKey-macOS.zip` and move the app to Applications.
 2. Launch it and allow Accessibility / Bluetooth.
 3. Press ⌃⌥N or use the menu bar icon.
-
-Don't assign the same shortcut to both versions. Builds are ad-hoc signed, not notarized.
 
 ## Options
 
 | Variable | Effect |
 | --- | --- |
 | `NOISE_KEY_SILENT=1` | Mute sound feedback |
-| `BOSE_MAC` | Pick a Bose device explicitly |
-| `BMAP_DEVICE` | Model for the bosectl fallback |
 | `NOISE_KEY_NO_UPDATE_CHECK=1` | Disable the daily update check |
+| `BOSE_MAC` | Pick a Bose device explicitly |
 
 ## Troubleshooting
 
 - "Select your AirPods or Bose headphones…": the sound output is not a supported headset.
 - "Bluetooth access is blocked…": allow the launcher in Privacy & Security → **Bluetooth** (separate from Accessibility).
-
-## Notes
-
-- AirPods are controlled through the Sound menu via Accessibility. The menu may flash briefly, and macOS UI changes can break it.
-- Bose is controlled directly over Bluetooth (BMAP): the app reads which noise control the headset answers, then writes only that one. If nothing answers, an installed bosectl is tried.
-- The update check asks the GitHub API for the latest release at most once a day, sends no identifiers, and shows a notification once per new version.
+- AirPods: the Sound menu may flash briefly, and a macOS UI change can break the toggle.
 
 ## Build
 
