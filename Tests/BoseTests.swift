@@ -10,7 +10,7 @@ import Foundation
                 return state
             }
             let target = initial == "on" ? "off" : "on"
-            precondition(state == target && calls == [["anc"], ["anc", target], ["anc"]])
+            precondition(state == target && calls == [["anc"], ["anc", target]])
             precondition(result.contains(target.uppercased()))
         }
         do {
@@ -34,6 +34,9 @@ import Foundation
         precondition(airPodsRoute == "airpods")
         precondition(outputGuidance("X", language: "ko-KR").contains("사운드 출력"))
         precondition(outputGuidance("X", language: "en-US").contains("sound output"))
+        precondition(boseInterpreter(shebang: "#!/usr/bin/env python3") == ["/usr/bin/env", "python3"])
+        precondition(boseInterpreter(shebang: "#!/Users/n/.local/pipx/venvs/pybmap/bin/python") == ["/Users/n/.local/pipx/venvs/pybmap/bin/python"])
+        precondition(boseInterpreter(shebang: "#!/bin/bash") == nil)
         print("Bose tests passed")
     }
 }
