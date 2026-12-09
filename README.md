@@ -1,6 +1,6 @@
 # Noise Key
 
-Toggle headphone noise cancellation on macOS with one shortcut. Ping on ON, Pop on OFF.
+Toggle headphone noise cancellation on macOS with one shortcut. A sound confirms each change (Ping for on, Pop for off).
 
 ## Supported headphones
 
@@ -12,18 +12,18 @@ Toggle headphone noise cancellation on macOS with one shortcut. Ping on ON, Pop 
 | Bose QC35 | ANC high ↔ off | Untested |
 | Bose Noise Cancelling 700 | Most ↔ least cancelling | Untested |
 
-Tested on macOS 26.2. Untested models follow [bosectl](https://github.com/aaronsb/bosectl)'s protocol notes; if you own one, please report whether it works.
+Tested on macOS 26.2. Untested models follow [bosectl](https://github.com/aaronsb/bosectl)'s protocol notes. If you own one, please open an issue saying whether it works.
 
 ## Requirements
 
 - macOS 26 or later
 - Headphones selected as the sound output (name must include "AirPods" or "Bose")
 - AirPods: Accessibility permission, Off listening mode enabled, Sound shown in the menu bar
-- Bose: Bluetooth permission
+- Bose: Bluetooth permission for the launcher or app
 
 ## Install
 
-Download from [Releases](https://github.com/Nunuscloud/noise-key/releases). Builds are ad-hoc signed, not notarized. Use one of the two versions below, not both.
+Download from [Releases](https://github.com/Nunuscloud/noise-key/releases). Builds are ad-hoc signed, not notarized. If you install both versions below, give them different shortcuts.
 
 **Raycast / Tinycast**
 
@@ -41,6 +41,8 @@ Download from [Releases](https://github.com/Nunuscloud/noise-key/releases). Buil
 3. Press ⌃⌥N or use the menu bar icon.
 
 ## Options
+
+Set these as environment variables: for Raycast / Tinycast, add `export NAME=value` above the `exec` line of `toggle-airpods-noise.sh` in the folder above; for the app, run `launchctl setenv NAME value` and relaunch it.
 
 | Variable | Effect |
 | --- | --- |
