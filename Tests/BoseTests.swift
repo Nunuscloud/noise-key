@@ -152,6 +152,26 @@ func replayToggle(_ steps: [(String, String?)]) throws -> Bool {
         checker.disabled = true
         precondition(checker.newVersionToAnnounce(current: "0.0.1") == nil)
         try? FileManager.default.removeItem(at: stateFile)
+        // Listening-mode labels: every shipped language, either row order, legacy and ambiguous labels.
+        let loctable = "/System/Library/CoreServices/ControlCenter.app/Contents/Resources/ListeningMode.loctable"
+        var languages = 0
+        for case let (lang as String, table as [String: Any]) in NSDictionary(contentsOfFile: loctable) ?? [:] {
+            let keys = ["Off", "Transparency", "Adaptive", "Conversation Awareness", "Noise Cancellation"]
+            let names = keys.map { k -> String in
+                let v = table[k]
+                return v as? String ?? ((v as? [String: Any])?["NSStringDeviceSpecificRuleType"] as? [String: String])?["other"] ?? k
+            }
+            guard table["Off"] != nil else { continue }
+            languages += 1
+            for rows in [names.map { [$0] }, names.reversed().map { [$0] }] {
+                let off = listeningModeRow("Off", rows).map { rows[$0][0] }, anc = listeningModeRow("Noise Cancellation", rows).map { rows[$0][0] }
+                precondition(off == names[0] && anc == names[4], "\(lang): off=\(off ?? "-") anc=\(anc ?? "-")")
+            }
+        }
+        precondition(languages >= 30, "ListeningMode.loctable missing or unreadable")
+        precondition(listeningModeRow("Off", [["노이즈 캔슬링"], ["끄기"]]) == 1)
+        precondition(listeningModeRow("Noise Cancellation", [["Off"], ["Noise Cancellation, selected"]]) == 1)
+        precondition(listeningModeRow("Off", [["Offline A"], ["Offline B"]]) == nil)
         print("Bose tests passed")
     }
 }
