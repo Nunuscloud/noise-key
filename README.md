@@ -3,7 +3,7 @@
 A small macOS utility for switching headphone noise cancellation using a keyboard shortcut.
 
 > [!IMPORTANT]
-> **Experimental v0.2.0.** The Swift binaries have been built successfully on macOS, but switching modes on physical AirPods has not yet been verified. Bose ANC support is experimental and has not been verified on physical hardware.
+> **Experimental v0.2.0.** The Swift binaries have been built successfully on macOS, but switching modes on physical AirPods has not yet been verified. Bose ANC on/off has been verified via the Noise Key CLI on QuietComfort Ultra Headphones (2nd Gen). Raycast and standalone hotkeys have not yet been verified on physical hardware.
 
 ## Features
 
@@ -64,7 +64,7 @@ pipx install ./bosectl/python
 bosectl anc
 ```
  
-The device must support the upstream ANC toggle and return `on` or `off`. Select a Bose-named device as the default audio output. Noise Key searches ~/.local/bin, /opt/homebrew/bin and /usr/local/bin for bosectl. Pair only one supported Bose device when using automatic discovery, or configure BOSE_MAC and BMAP_DEVICE in the launching environment as documented upstream. Bluetooth permission may be required. The toggle reads the ANC setting, writes its opposite and reads back the setting. This does not switch to Aware mode. Unsupported devices or failed verification produce an error. Physical headphone switching remains unverified.
+The device must support the upstream ANC toggle and return `on` or `off`. Select a Bose-named device as the default audio output. Noise Key searches ~/.local/bin, /opt/homebrew/bin and /usr/local/bin for bosectl. Pair only one supported Bose device when using automatic discovery, or configure BOSE_MAC and BMAP_DEVICE in the launching environment as documented upstream. Bluetooth permission may be required. The toggle reads the ANC setting, writes its opposite and reads back the setting. This does not switch to Aware mode. Unsupported devices or failed verification produce an error. Verified on Bose QuietComfort Ultra Headphones (2nd Gen), macOS 26.2, on December 9, 2026: default device detection, OFF → ON and ON → OFF, including state readback. A brief audio interruption was reported when changing ANC via bosectl; playback resumed automatically. Other Bose models are unverified.
  
 Run `bash test.sh` for mock-based Bose toggle tests.
 
