@@ -160,12 +160,28 @@ func boseDevice(outputName: String?, paired: [IOBluetoothDevice]) -> IOBluetooth
     return bose.first { $0.isConnected() } ?? bose.first
 }
 
+/// Reads the ANC setting stored the way `kind` stores it (only its case matters); nil if not answered.
+func readAnc(_ session: BmapLink, as kind: BoseAncControl) -> BoseAncControl? {
+    switch kind {
+    case .audioSettings:
+        guard let f = session.get(31, 10), f.payload.count >= 5 else { return nil }
+        return .audioSettings(Array(f.payload.prefix(5)))
+    case .mode:
+        return session.get(31, 3)?.payload.first.map { .mode($0) }
+    case .anr:
+        return session.get(1, 6)?.payload.first.map { .anr($0) }
+    case .cnc:
+        guard let f = session.get(1, 5), f.payload.count >= 3, f.payload[0] >= 2 else { return nil }
+        return .cnc(level: f.payload[1], max: f.payload[0] - 1)
+    }
+}
+
 func detectAncControl(_ session: BmapLink) -> BoseAncControl? {
-    if let f = session.get(31, 10), f.payload.count >= 5 { return .audioSettings(Array(f.payload.prefix(5))) }
+    if let control = readAnc(session, as: .audioSettings([])) { return control }
     _ = session.get(0, 1, timeout: 1)    // QC35 init
-    if let f = session.get(31, 3), let index = f.payload.first { return .mode(index) }
-    if let f = session.get(1, 6), let level = f.payload.first { return .anr(level) }
-    if let f = session.get(1, 5), f.payload.count >= 3, f.payload[0] >= 2 { return .cnc(level: f.payload[1], max: f.payload[0] - 1) }
+    for kind: BoseAncControl in [.mode(0), .anr(0), .cnc(level: 0, max: 0)] {
+        if let control = readAnc(session, as: kind) { return control }
+    }
     return nil
 }
 
@@ -174,16 +190,7 @@ func readAncControl(_ session: BmapLink, like control: BoseAncControl) -> BoseAn
     let deadline = Date().addingTimeInterval(2)
     var last: BoseAncControl?
     repeat {
-        switch control {
-        case .audioSettings:
-            if let f = session.get(31, 10), f.payload.count >= 5 { last = .audioSettings(Array(f.payload.prefix(5))) }
-        case .mode:
-            if let index = session.get(31, 3)?.payload.first { last = .mode(index) }
-        case .anr:
-            if let level = session.get(1, 6)?.payload.first { last = .anr(level) }
-        case .cnc:
-            if let f = session.get(1, 5), f.payload.count >= 3 { last = .cnc(level: f.payload[1], max: f.payload[0] - 1) }
-        }
+        if let current = readAnc(session, as: control) { last = current }
         if last?.isOn != control.isOn { session.pump(timeout: 0.3, until: { false }) } else { break }
     } while Date() < deadline
     return last

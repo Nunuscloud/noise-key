@@ -7,8 +7,8 @@ trap 'rm -rf "$CACHE"' EXIT
 version=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Info.plist)
 printf 'let noiseKeyVersion = "%s"\n' "$version" > "$CACHE/Version.swift"
 for arch in arm64 x86_64; do
-  swiftc -module-cache-path "$CACHE" -target "$arch-apple-macos14.0" Sources/Noise.swift Sources/Bose.swift Sources/BoseNative.swift Sources/Feedback.swift Sources/Update.swift "$CACHE/Version.swift" Sources/CLI.swift -o "$CACHE/cli-$arch"
-  swiftc -module-cache-path "$CACHE" -target "$arch-apple-macos14.0" Sources/Noise.swift Sources/Bose.swift Sources/BoseNative.swift Sources/Feedback.swift Sources/Update.swift "$CACHE/Version.swift" Sources/App.swift -o "$CACHE/app-$arch"
+  swiftc -module-cache-path "$CACHE" -target "$arch-apple-macos14.0" Sources/Noise.swift Sources/Output.swift Sources/Bose.swift Sources/BoseNative.swift Sources/Feedback.swift Sources/Update.swift "$CACHE/Version.swift" Sources/CLI.swift -o "$CACHE/cli-$arch"
+  swiftc -module-cache-path "$CACHE" -target "$arch-apple-macos14.0" Sources/Noise.swift Sources/Output.swift Sources/Bose.swift Sources/BoseNative.swift Sources/Feedback.swift Sources/Update.swift "$CACHE/Version.swift" Sources/App.swift -o "$CACHE/app-$arch"
 done
 lipo -create "$CACHE/cli-arm64" "$CACHE/cli-x86_64" -output bin/airpods-noise
 lipo -create "$CACHE/app-arm64" "$CACHE/app-x86_64" -output dist/AirPodsNoiseKey.app/Contents/MacOS/AirPodsNoiseKey

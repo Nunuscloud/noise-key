@@ -53,7 +53,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSWorkspace.shared.open(URL(string:"x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
     }
     @objc func toggle() {
-        do { let result = try toggleActiveNoise(); playNoiseFeedback(result); show(result) }
+        do { let result = try toggleActiveNoise(bose: toggleBoseAuto); playNoiseFeedback(result); show(result) }
         catch let hint as UnsupportedOutput { showOutputGuidance(hint.localizedDescription) }
         catch { show(error.localizedDescription) }
     }

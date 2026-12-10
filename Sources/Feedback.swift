@@ -10,15 +10,17 @@ func playNoiseFeedback(_ message: String) {
     else { return }
     // Let the headset audio path settle after the Bluetooth control request.
     Thread.sleep(forTimeInterval: 0.25)
+    playSystemSound(sound)
+}
+
+/// Play a built-in macOS sound quietly; a playback failure is ignored.
+func playSystemSound(_ name: String) {
     let player = Process()
     player.executableURL = URL(fileURLWithPath: "/usr/bin/afplay")
-    player.arguments = ["-v", "0.35", "/System/Library/Sounds/\(sound).aiff"]
+    player.arguments = ["-v", "0.35", "/System/Library/Sounds/\(name).aiff"]
     player.standardOutput = FileHandle.nullDevice
     player.standardError = FileHandle.nullDevice
-    do {
-        try player.run()
-        player.waitUntilExit()
-    } catch {}
+    do { try player.run(); player.waitUntilExit() } catch {}
 }
 
 /// Tell the user to pick a headset as output: a soft sound plus a notification.
@@ -26,14 +28,7 @@ func playNoiseFeedback(_ message: String) {
 func showOutputGuidance(_ message: String) {
     let silent = ProcessInfo.processInfo.environment["NOISE_KEY_SILENT"] == "1"
     let notify = startNotification(message)
-    if !silent {
-        let player = Process()
-        player.executableURL = URL(fileURLWithPath: "/usr/bin/afplay")
-        player.arguments = ["-v", "0.35", "/System/Library/Sounds/Funk.aiff"]
-        player.standardOutput = FileHandle.nullDevice
-        player.standardError = FileHandle.nullDevice
-        do { try player.run(); player.waitUntilExit() } catch {}
-    }
+    if !silent { playSystemSound("Funk") }
     if let notify, notify.isRunning { notify.waitUntilExit() }
 }
 
