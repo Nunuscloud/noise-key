@@ -54,7 +54,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
     @objc func toggle() {
         do { let result = try toggleActiveNoise(bose: toggleBoseAuto); playNoiseFeedback(result); show(result) }
-        catch let hint as UnsupportedOutput { showOutputGuidance(hint.localizedDescription) }
+        catch let hint as UnsupportedOutput { showOutputGuidance(localizedOutputGuidance(hint.name)) }
         catch { show(error.localizedDescription) }
     }
     func show(_ message: String) {

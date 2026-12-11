@@ -23,6 +23,11 @@ func playSystemSound(_ name: String) {
     do { try player.run(); player.waitUntilExit() } catch {}
 }
 
+/// Output guidance in the user's language; the CLI and app also ship Korean.
+func localizedOutputGuidance(_ name: String, language: String = Locale.preferredLanguages.first ?? "en") -> String {
+    language.hasPrefix("ko") ? "AirPods 또는 Bose 헤드폰을 사운드 출력으로 선택하세요. (현재: \(name))" : outputGuidance(name)
+}
+
 /// Tell the user to pick a headset as output: a soft sound plus a notification.
 /// Best effort only; failures here never change the exit status.
 func showOutputGuidance(_ message: String) {
