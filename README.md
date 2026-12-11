@@ -23,9 +23,11 @@ Tested on macOS 26.2. Untested models follow [bosectl](https://github.com/aarons
 
 ## Install
 
-Download from [Releases](https://github.com/Nunuscloud/noise-key/releases). Builds are ad-hoc signed, not notarized. If you install both versions below, give them different shortcuts.
+**Raycast Store:** install [Noise Key](https://www.raycast.com/nunuscloud/noise-key) from the Store. No scripts or folders to set up; grant the same permissions listed above.
 
-**Raycast / Tinycast**
+For Tinycast, Raycast Script Commands, or the standalone app, download from [Releases](https://github.com/Nunuscloud/noise-key/releases). Builds are ad-hoc signed, not notarized. If you install both versions below, give them different shortcuts.
+
+**Tinycast / Raycast Script Commands**
 
 1. Extract `Raycast-AirPodsNoiseKey.zip` and run `bash install-raycast.sh`.
 2. Add `~/Library/Application Support/NoiseKey/Raycast`:
